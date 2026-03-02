@@ -19,5 +19,6 @@ venv.bak/
 .vscode/
 
 .env
+data/
 *.sqlite
 *.db

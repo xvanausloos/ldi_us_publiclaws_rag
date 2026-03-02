@@ -1,0 +1,48 @@
+# Optional: run GovInfo ingest on a schedule (adjust image to your registry)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: ldi-rag-ingest
+  labels:
+    app: ldi-rag
+spec:
+  schedule: "0 2 * * *"   # Daily at 02:00
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      template:
+        metadata:
+          labels:
+            app: ldi-rag-ingest
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: ingest
+              image: ldi-rag:latest
+              command:
+                - uv
+                - run
+                - laws-rag
+                - ingest
+                - --tenant
+                - default
+                - --collection
+                - laws
+                - --query
+                - "climate change"
+                - --page-size
+                - "10"
+              envFrom:
+                - configMapRef:
+                    name: ldi-rag-config
+                - secretRef:
+                    name: ldi-rag-secret
+              volumeMounts:
+                - name: data
+                  mountPath: /data
+          volumes:
+            - name: data
+              persistentVolumeClaim:
+                claimName: ldi-rag-data

@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ldi-rag
+  labels:
+    app: ldi-rag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ldi-rag
+  template:
+    metadata:
+      labels:
+        app: ldi-rag
+    spec:
+      containers:
+        - name: api
+          image: ldi-rag:latest   # Replace with your registry image, e.g. myreg/ldi-rag:0.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: ldi-rag-config
+            - secretRef:
+                name: ldi-rag-secret
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: ldi-rag-data
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ldi-rag-data
+  labels:
+    app: ldi-rag
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi

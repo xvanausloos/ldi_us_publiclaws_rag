@@ -1,5 +1,4 @@
 import httpx
-import asyncio
 import uuid
 from sqlalchemy import text
 from app.database import AsyncSessionLocal

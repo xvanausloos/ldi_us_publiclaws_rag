@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ldi-rag-config
+  labels:
+    app: ldi-rag
+data:
+  # Embedding: ollama (default) or openai
+  EMBEDDING_BACKEND: "ollama"
+  # Ollama embedding model (when EMBEDDING_BACKEND=ollama)
+  OLLAMA_EMBEDDING_MODEL: "nomic-embed-text"
+  # DB: default SQLite path inside container (use a mounted volume for persistence)
+  # Absolute path in container; volume is mounted at /data
+  DATABASE_URL: "sqlite+aiosqlite:////data/ldi_rag.db"
+  # Optional: Ollama base URL when Ollama runs in another pod/service
+  # OLLAMA_BASE_URL: "http://ollama:11434"
